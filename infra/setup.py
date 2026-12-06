@@ -2,6 +2,7 @@ import json
 import os
 from pathlib import Path
 import sys
+import subprocess
 
 """
 Global variables for building the build and docker compose file.
@@ -12,7 +13,15 @@ BUILD_DIR = Path("build")
 ENVS_DIR = BUILD_DIR / "envs"
 SECRETS_DIR = BUILD_DIR / "secrets"
 
-def load_config()->dict:
+"""Add two function for a clean output message"""
+
+def put_error(msg: str)-> None:
+    print(f"[ EROOR ] : {msg}", file=sys.stderr)
+
+def put_sucess(msg: str)-> None:
+    print(f"[ SUCESS ] : {msg}", file=sys.stdout)
+
+def load_config()-> dict:
     if (not CONFIG_FILE.exists()):
         raise SystemExit(
             "Error : config.json file is missing\n"
@@ -100,39 +109,68 @@ def build_docker_compose_file(config: dict)-> None:
     if "project_name" in config:
         buffer.append(f"name: {config['project_name']}")
         buffer.append("")
+        put_sucess(f"found & add the project_name: [{config['project_name']}] from the config.json")
 
     buffer.append("services:")
     for service_name, service_data in services.items():
         block  = build_service_block(service_name, service_data, secrets, networks)
         buffer.extend(block)
+        put_sucess(f"found & add a new service block, service name : {service_name}")
 
     if networks:
         buffer.append("")
         buffer.append("networks:")
+        put_sucess("detect a network configuration in the config.json")
         for net_name in networks:
             buffer.append(f"  {net_name}:")
             buffer.append("    driver: bridge")
+            put_sucess(f"add a new network to the docker compose network, network name = {net_name}")
+
 
     if volumes:
         buffer.append("")
         buffer.append("volumes:")
-
+        put_sucess("detect some volume sections in the config.json")
         for vol_name in volumes:
             buffer.append(f"  {vol_name}:")
-
+            put_sucess(f"detect & add a new volume to the docker compose, volume name = {vol_name}")
 
     if secrets:
         buffer.append("")
         buffer.append("secrets:")
-
+        put_sucess("detect some secrets in the config.json")
         for secret_name in secrets:
             buffer.append(f"  {secret_name}:")
             buffer.append(f"    file: ./secrets/{secret_name}.txt")
+            put_sucess(f"detect & add new secret to the docker-compose.yml file, secret name = {secret_name}")
 
     BUILD_DIR.mkdir(parents=True, exist_ok=True)
     compose_path = BUILD_DIR / "docker-compose.yml"
     compose_path.write_text("\n".join(buffer) + "\n", encoding="utf-8")
+    put_sucess("DONE BUILDING EVERYTHING 🔥.")
+    put_sucess("Wait to run the health check on the generated docker-compose.yml file ...")
 
+def health_check()-> None:
+    """docker-compose.yml file path"""
+    dp_path = BUILD_DIR / "docker-compose.yml"
+    
+    exc_command = [
+        "docker",
+        "compose",
+        "-f",
+        f"{dp_path}",
+        "config",
+        "-q"
+    ]
+
+    res = subprocess.run(exc_command, capture_output=True, text=True)
+    if (res.returncode != 0):
+        put_error("the generated docker compose file have some internal issues try to see what's wrong with the file and the script to see if everything matchs the needs.")
+        put_error("for more details error check the captured result : ")
+        if (run.stderr):
+            put_error(res.stderr)
+    else:
+        put_sucess(f"Great health check is done the following compose file : {dp_path}, is healthy.")
 
 def main():
     config = load_config()
@@ -140,8 +178,8 @@ def main():
     create_secret_files(config.get("secrets", {}))
 
     build_docker_compose_file(config)
-
-    print("[ok] build/ is ready")
+    
+    health_check()
 
 if (__name__ == "__main__"):
     main()
