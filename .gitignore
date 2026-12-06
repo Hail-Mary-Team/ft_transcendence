@@ -8,3 +8,7 @@ build/
 #python cache files & directories
 *.pyc
 *__pycache__
+
+#templats
+templates
+
