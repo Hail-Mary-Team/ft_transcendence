@@ -1,2 +1,7 @@
 FROM nginx:alpine
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+RUN apk add --no-cache openssl \
+ && openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
+    -keyout /etc/nginx/key.pem -out /etc/nginx/cert.pem \
+    -subj "/CN=localhost"
+COPY ./ngx_conf/frontend.conf /etc/nginx/conf.d/default.conf
+EXPOSE 443
