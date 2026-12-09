@@ -1,0 +1,14 @@
+# node & npm modules
+node_modules
+dist
+generated
+
+.env
+.env.*
+.git
+.gitignore
+*.md
+
+#python cache files 
+*.pyc
+__pycache__
