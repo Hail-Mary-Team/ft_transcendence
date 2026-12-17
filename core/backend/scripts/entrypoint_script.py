@@ -13,7 +13,7 @@ def put_sucess(msg: str)-> None:
 if __name__ == "__main__":
     if SECRETS_DIR.is_dir():
         for entry in SECRETS_DIR.iterdir():
-            width open(entry, "r", encoding="utf-8") as file_object:
+            with open(entry, "r", encoding="utf-8") as file_object:
                 os.environ[entry.name.upper()] = file_object.read().strip()
     else:
         put_error("secrets dir is not found in the file system ...")
