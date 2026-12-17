@@ -3,3 +3,9 @@ dist/
 cache/
 .npm/
 
+.env
+src/generated/
+.env
+src/generated/
+.env
+src/generated/
