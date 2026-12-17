@@ -16,6 +16,6 @@ COPY --from=build /app/dist ./dist
 COPY scripts/entrypoint_script.py ./
 USER node
 EXPOSE  4000
-ENTRYPOINT ["python3", "app/entrypoint_script.py"]
+ENTRYPOINT ["python3", "entrypoint_script.py"]
 CMD ["node", "dist/index.js"]
 
