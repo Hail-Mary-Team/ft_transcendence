@@ -1,4 +1,5 @@
 import express from "express";
+import type { ErrorRequestHandler } from "express";
 
 const PORT: number = Number(process.env["PORT"] ?? 4000);
 
@@ -12,6 +13,17 @@ api.get("/health", (_req, res) => {
 });
 
 app.use("/api", api);
+
+app.use((_req, res) => {
+  res.status(404).json({ error: "not found" });
+});
+
+const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
+  const status: number = err.status ?? 500;
+  if (status >= 500) console.error(err);
+  res.status(status).json({ error: status >= 500 ? "internal server error" : "bad request" });
+};
+app.use(errorHandler);
 
 const server = app.listen(PORT, () => {
   console.log(`backend listening on port ${PORT}`);
