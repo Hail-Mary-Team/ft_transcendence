@@ -28,7 +28,7 @@ def check_conf() -> bool:
     return (True)
 
 if __name__ == "__main__":
-    if not check_config():
+    if not check_conf():
         sys.exit(1)
 
     put_sucess("config looks good, starting the official postgres entrypoint")
