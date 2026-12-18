@@ -33,4 +33,4 @@ if __name__ == "__main__":
 
     put_sucess("config looks good, starting the official postgres entrypoint")
 
-    os.execvp("docker-entrypoint.sh", ["docker-entrypoint.sh", sys.argv[1:]])
+    os.execvp("docker-entrypoint.sh", ["docker-entrypoint.sh", *sys.argv[1:]])
