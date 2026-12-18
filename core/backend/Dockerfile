@@ -15,7 +15,10 @@ RUN apk add --no-cache python3
 COPY package*.json ./
 RUN npm ci --omit=dev
 COPY --from=build /app/dist ./dist
+COPY prisma ./prisma
+COPY prisma.config.ts ./
 COPY scripts/entrypoint_script.py ./
+RUN chown -R node:node /app
 USER node
 EXPOSE  4000
 ENTRYPOINT ["python3", "entrypoint_script.py"]
