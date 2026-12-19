@@ -19,7 +19,7 @@ COPY prisma ./prisma
 COPY prisma.config.ts ./
 COPY scripts/entrypoint_script.py ./
 RUN chown -R node:node /app
-USER nodSilvere
+USER node
 EXPOSE  4000
 ENTRYPOINT ["python3", "entrypoint_script.py"]
 CMD ["node", "dist/index.js"]
