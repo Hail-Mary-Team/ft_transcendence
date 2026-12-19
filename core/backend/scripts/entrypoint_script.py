@@ -25,13 +25,13 @@ def load_secrets() -> None:
             os.environ[entry.name.upper()] = file_object.read().strip()
 
 def build_database_url() -> bool:
-    user = os.environ.get("POSTGRES_USER")
+    user = os.environ.get("DB_USER")
     password = os.environ.get("POSTGRES_PASSWORD")
-    db_name = os.environ.get("POSTGRES_DB")
-    host = os.environ.get("POSTGRES_HOST", "postgres")
-    port = os.environ.get("POSTGRES_PORT", "5432")
+    db_name = os.environ.get("DB_NAME")
+    host = os.environ.get("DB_HOST", "postgres")
+    port = os.environ.get("DB_PORT", "5432")
     if not (user and password and db_name):
-        put_error("POSTGRES_USER, POSTGRES_PASSWORD and POSTGRES_DB must be set")
+        put_error("DB_USER, DB_NAME and the postgres_password secret must be set")
         return False
     os.environ["DATABASE_URL"] = (
         f"postgresql://{quote(user, safe='')}:{quote(password, safe='')}"
@@ -40,8 +40,8 @@ def build_database_url() -> bool:
     return True
 
 def wait_for_database() -> bool:
-    host = os.environ.get("POSTGRES_HOST", "postgres")
-    port = int(os.environ.get("POSTGRES_PORT", "5432"))
+    host = os.environ.get("DB_HOST", "postgres")
+    port = int(os.environ.get("DB_PORT", "5432"))
     deadline = time.monotonic() + WAIT_TIMEOUT
     while time.monotonic() < deadline:
         try:
