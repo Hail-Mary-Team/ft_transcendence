@@ -1,5 +1,6 @@
 import express from "express";
 import type { ErrorRequestHandler } from "express";
+import { authRouter } from "./routes/auth.js";
 
 const PORT: number = Number(process.env["PORT"] ?? 4000);
 
@@ -11,6 +12,8 @@ const api = express.Router();
 api.get("/health", (_req, res) => {
   res.json({ status: "ok" });
 });
+
+api.use("/auth", authRouter);
 
 app.use("/api", api);
 
