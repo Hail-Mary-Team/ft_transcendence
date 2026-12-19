@@ -1,10 +1,12 @@
 import { Router } from "express";
 import { z } from "zod";
+import { prisma } from "../db.js";
+import { hashPassword } from "../lib/password.js";
 import { signupSchema } from "../lib/validation.js";
 
 export const authRouter = Router();
 
-authRouter.post("/signup", (req, res) => {
+authRouter.post("/signup", async (req, res) => {
   const result = signupSchema.safeParse(req.body);
 
   if (!result.success) {
@@ -15,5 +17,14 @@ authRouter.post("/signup", (req, res) => {
     return;
   }
 
-  res.status(501).json({ error: "Signup is not implemented yet" });
+  const { email, username, password } = result.data;
+
+  const passwordHash = await hashPassword(password);
+
+  const user = await prisma.user.create({
+    data: { email, username, passwordHash },
+    select: { id: true, email: true, username: true },
+  });
+
+  res.status(201).json(user);
 });
