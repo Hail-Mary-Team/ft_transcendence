@@ -1,0 +1,97 @@
+.page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+.card {
+  width: 100%;
+  max-width: 420px;
+  padding: 24px;
+  box-sizing: border-box;
+  border: 1px solid #cccccc;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #111111;
+}
+
+.title {
+  margin: 0 0 12px;
+  font-size: 1.5rem;
+}
+
+.note {
+  margin: 0 0 16px;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: #444444;
+}
+
+.message {
+  display: block;
+  min-height: 1.25rem;
+  margin-bottom: 12px;
+  font-size: 0.9rem;
+}
+
+.error {
+  color: #c1272d;
+}
+
+.success {
+  color: #006233;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.field label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.field input {
+  width: 100%;
+  padding: 10px 12px;
+  box-sizing: border-box;
+  font-size: 16px;
+  border: 1px solid #888888;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #111111;
+}
+
+.field input:focus {
+  outline: 2px solid #006233;
+  outline-offset: 1px;
+}
+
+.button {
+  width: 100%;
+  padding: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #ffffff;
+  background: #c1272d;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: #9e1f25;
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
