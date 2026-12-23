@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import styles from "./page.module.css";
+import { validateSignup, type SignupErrors } from "./validate";
 
 export default function SignupPage() {
   const [email, setEmail] = useState("");
@@ -9,14 +10,30 @@ export default function SignupPage() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
 
+  const [errors, setErrors] = useState<SignupErrors>({});
+
   const [message, setMessage] = useState("");
   const [isError, setIsError] = useState(false);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
+    const newErrors = validateSignup({
+      email,
+      username,
+      password,
+      confirmPassword,
+    });
+    setErrors(newErrors);
+
+    if (Object.keys(newErrors).length > 0) {
+      setIsError(true);
+      setMessage("Please fix the errors below.");
+      return;
+    }
+
     setIsError(false);
-    setMessage("The form works. Sending to the server comes next.");
+    setMessage("Everything looks good. Sending to the server comes next.");
   }
 
   return (
@@ -49,7 +66,14 @@ export default function SignupPage() {
             autoComplete="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
+            aria-invalid={errors.email ? "true" : undefined}
+            aria-describedby={errors.email ? "email-error" : undefined}
           />
+          {errors.email && (
+            <span id="email-error" className={styles.fieldError}>
+              {errors.email}
+            </span>
+          )}
         </div>
 
         <div className={styles.field}>
@@ -61,7 +85,14 @@ export default function SignupPage() {
             autoComplete="username"
             value={username}
             onChange={(event) => setUsername(event.target.value)}
+            aria-invalid={errors.username ? "true" : undefined}
+            aria-describedby={errors.username ? "username-error" : undefined}
           />
+          {errors.username && (
+            <span id="username-error" className={styles.fieldError}>
+              {errors.username}
+            </span>
+          )}
         </div>
 
         <div className={styles.field}>
@@ -73,7 +104,14 @@ export default function SignupPage() {
             autoComplete="new-password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
+            aria-invalid={errors.password ? "true" : undefined}
+            aria-describedby={errors.password ? "password-error" : undefined}
           />
+          {errors.password && (
+            <span id="password-error" className={styles.fieldError}>
+              {errors.password}
+            </span>
+          )}
         </div>
 
         <div className={styles.field}>
@@ -85,7 +123,16 @@ export default function SignupPage() {
             autoComplete="new-password"
             value={confirmPassword}
             onChange={(event) => setConfirmPassword(event.target.value)}
+            aria-invalid={errors.confirmPassword ? "true" : undefined}
+            aria-describedby={
+              errors.confirmPassword ? "confirmPassword-error" : undefined
+            }
           />
+          {errors.confirmPassword && (
+            <span id="confirmPassword-error" className={styles.fieldError}>
+              {errors.confirmPassword}
+            </span>
+          )}
         </div>
 
         <button className={styles.button} type="submit">
