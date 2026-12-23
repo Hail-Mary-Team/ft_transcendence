@@ -95,3 +95,11 @@
   cursor: not-allowed;
 }
 
+.fieldError {
+  color: #c1272d;
+  font-size: 0.85rem;
+}
+
+.field input[aria-invalid="true"] {
+  border-color: #c1272d;
+}
