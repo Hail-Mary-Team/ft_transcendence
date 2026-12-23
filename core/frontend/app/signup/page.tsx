@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import styles from "./page.module.css";
+import { useRouter } from "next/navigation";
 import { validateSignup, type SignupErrors } from "./validate";
 
 type SignupApiResponse = {
@@ -17,6 +18,7 @@ type SignupApiResponse = {
 };
 
 export default function SignupPage() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -75,22 +77,16 @@ export default function SignupPage() {
         setErrors(serverErrors);
         setIsError(true);
         setMessage(data?.error ?? "Could not create account. Please try again.");
+        setIsSubmitting(false);
         return;
       }
 
       setErrors({});
       setIsError(false);
-      setMessage(
-        `Account created for ${data?.username ?? username.trim()}! You can now log in.`
-      );
-      setEmail("");
-      setUsername("");
-      setPassword("");
-      setConfirmPassword("");
-    } catch {
+      router.push("/login?registered=1");
+      } catch {
       setIsError(true);
       setMessage("Network error. Please check your connection and try again.");
-    } finally {
       setIsSubmitting(false);
     }
   }
