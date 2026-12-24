@@ -103,3 +103,22 @@
 .field input[aria-invalid="true"] {
   border-color: #c1272d;
 }
+
+.switchText {
+  margin: 16px 0 0;
+  text-align: center;
+  font-size: 0.9rem;
+  color: #444444;
+}
+
+.switchLink {
+  color: #006233;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.switchLink:hover {
+  text-decoration: underline;
+}
+
+
