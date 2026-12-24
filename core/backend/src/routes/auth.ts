@@ -7,6 +7,7 @@ import { hashPassword, verifyPassword } from "../lib/password.js";
 import {
   SESSION_COOKIE_NAME,
   SESSION_TTL_MS,
+  sessionClearCookieOptions,
   sessionCookieOptions,
 } from "../lib/session.js";
 import { loginSchema } from "../lib/validation.js";
@@ -123,4 +124,17 @@ authRouter.post("/login", async (req, res) => {
       createdAt: user.createdAt,
     },
   });
+});
+
+authRouter.post("/logout", async (req, res) => {
+  const sid = req.cookies?.[SESSION_COOKIE_NAME];
+
+  if (typeof sid === "string" && sid.length > 0 && sid.length <= 128) {
+    await prisma.session.deleteMany({
+      where: { id: sid },
+    });
+  }
+
+  res.clearCookie(SESSION_COOKIE_NAME, sessionClearCookieOptions);
+  res.status(204).end();
 });

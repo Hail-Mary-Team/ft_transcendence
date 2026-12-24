@@ -2,6 +2,7 @@ import express from "express";
 import type { ErrorRequestHandler } from "express";
 import { authRouter } from "./routes/auth.js";
 import cookieParser from "cookie-parser";
+import { startSessionCleanupJob } from "./lib/session.js";
 
 const PORT: number = Number(process.env["PORT"] ?? 4000);
 
@@ -30,10 +31,13 @@ const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
 };
 app.use(errorHandler);
 
+const cleanupTimer = startSessionCleanupJob();
+
 const server = app.listen(PORT, () => {
   console.log(`backend listening on port ${PORT}`);
 });
 
 process.on("SIGTERM", () => {
+  clearInterval(cleanupTimer);
   server.close(() => process.exit(0));
 });
