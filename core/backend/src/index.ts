@@ -1,11 +1,13 @@
 import express from "express";
 import type { ErrorRequestHandler } from "express";
 import { authRouter } from "./routes/auth.js";
+import cookieParser from "cookie-parser";
 
 const PORT: number = Number(process.env["PORT"] ?? 4000);
 
 const app = express();
 app.use(express.json());
+app.use(cookieParser());
 
 const api = express.Router();
 
