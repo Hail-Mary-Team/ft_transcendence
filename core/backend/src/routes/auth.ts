@@ -2,8 +2,14 @@ import { Router } from "express";
 import { z } from "zod";
 import { prisma } from "../db.js";
 import { Prisma } from "../generated/prisma/client.js";
-import { hashPassword } from "../lib/password.js";
 import { signupSchema } from "../lib/validation.js";
+import { hashPassword, verifyPassword } from "../lib/password.js";
+import {
+  SESSION_COOKIE_NAME,
+  SESSION_TTL_MS,
+  sessionCookieOptions,
+} from "../lib/session.js";
+import { loginSchema } from "../lib/validation.js";
 
 export const authRouter = Router();
 
@@ -60,4 +66,61 @@ authRouter.post("/signup", async (req, res) => {
 
     throw error;
   }
+});
+
+const INVALID_CREDENTIALS_ERROR = "invalid credentials";
+
+authRouter.post("/login", async (req, res) => {
+  const result = loginSchema.safeParse(req.body);
+
+  if (!result.success) {
+    res.status(400).json({
+      error: "validation failed",
+      fields: z.flattenError(result.error).fieldErrors,
+    });
+    return;
+  }
+
+  const { email, password } = result.data;
+
+  const user = await prisma.user.findUnique({
+    where: { email },
+    select: {
+      id: true,
+      email: true,
+      username: true,
+      createdAt: true,
+      passwordHash: true,
+    },
+  });
+
+  if (!user || !user.passwordHash) {
+    res.status(401).json({ error: INVALID_CREDENTIALS_ERROR });
+    return;
+  }
+
+  const isValid = await verifyPassword(user.passwordHash, password);
+  if (!isValid) {
+    res.status(401).json({ error: INVALID_CREDENTIALS_ERROR });
+    return;
+  }
+
+  const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
+  const session = await prisma.session.create({
+    data: {
+      userId: user.id,
+      expiresAt,
+    },
+    select: { id: true },
+  });
+
+  res.cookie(SESSION_COOKIE_NAME, session.id, sessionCookieOptions);
+  res.status(200).json({
+    user: {
+      id: user.id,
+      email: user.email,
+      username: user.username,
+      createdAt: user.createdAt,
+    },
+  });
 });
