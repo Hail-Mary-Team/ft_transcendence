@@ -11,6 +11,7 @@ import {
   sessionCookieOptions,
 } from "../lib/session.js";
 import { loginSchema } from "../lib/validation.js";
+import { loginLimiter } from "../middleware/rateLimit.js";
 
 export const authRouter = Router();
 
@@ -71,7 +72,7 @@ authRouter.post("/signup", async (req, res) => {
 
 const INVALID_CREDENTIALS_ERROR = "invalid credentials";
 
-authRouter.post("/login", async (req, res) => {
+authRouter.post("/login", loginLimiter, async (req, res) => {
   const result = loginSchema.safeParse(req.body);
 
   if (!result.success) {

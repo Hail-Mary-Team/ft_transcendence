@@ -7,6 +7,7 @@ import { startSessionCleanupJob } from "./lib/session.js";
 const PORT: number = Number(process.env["PORT"] ?? 4000);
 
 const app = express();
+app.set("trust proxy", 1);
 app.use(express.json());
 app.use(cookieParser());
 
