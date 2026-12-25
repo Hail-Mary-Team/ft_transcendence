@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import styles from "./page.module.css";
 import { validateLogin, type LoginErrors } from "./validate";
+import { useAuth } from "../context/AuthContext";
 
 type LoginApiResponse = {
   user?: {
@@ -22,6 +23,7 @@ type LoginApiResponse = {
 
 export default function LoginPage() {
   const router = useRouter();
+  const { refreshUser } = useAuth();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -104,6 +106,7 @@ export default function LoginPage() {
 
       setErrors({});
       setIsError(false);
+      await refreshUser();
       router.push("/");
     } catch {
       setIsError(true);
