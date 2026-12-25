@@ -8,6 +8,7 @@ import {
   SESSION_COOKIE_NAME,
   SESSION_TTL_MS,
   sessionClearCookieOptions,
+  getSessionUser,
   sessionCookieOptions,
 } from "../lib/session.js";
 import { loginSchema } from "../lib/validation.js";
@@ -139,3 +140,11 @@ authRouter.post("/logout", async (req, res) => {
   res.clearCookie(SESSION_COOKIE_NAME, sessionClearCookieOptions);
   res.status(204).end();
 });
+
+authRouter.get("/me", async (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const user = await getSessionUser(req, res);
+  res.status(200).json({ user });
+});
+
+
