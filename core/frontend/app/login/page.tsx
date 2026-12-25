@@ -107,7 +107,7 @@ export default function LoginPage() {
       setErrors({});
       setIsError(false);
       await refreshUser();
-      router.push("/");
+      router.push("/marketplace");
     } catch {
       setIsError(true);
       setMessage("Network error. Please check your connection and try again.");
