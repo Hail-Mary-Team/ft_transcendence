@@ -167,8 +167,9 @@ def health_check()-> None:
     if (res.returncode != 0):
         put_error("the generated docker compose file have some internal issues try to see what's wrong with the file and the script to see if everything matchs the needs.")
         put_error("for more details error check the captured result : ")
-        if (run.stderr):
+        if (res.stderr):
             put_error(res.stderr)
+        sys.exit(res.returncode)
     else:
         put_sucess(f"Great health check is done the following compose file : {dp_path}, is healthy.")
 
