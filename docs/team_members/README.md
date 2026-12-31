@@ -50,7 +50,7 @@ Follow [`COMMITS.md`](./COMMITS.md) on every commit:
    just up
    ```
    Or run (make up)
-4. **View the live project in your browser:** Open http://localhost:8080 to see index.html served through Nginx, and test http://localhost:8080/api/ to check the backend route.
+4. **View the live project in your browser:** Open https://localhost:8080 to see index.html served through Nginx, and test https://localhost:8080/api/ to check the backend route.
 
 ---
 
