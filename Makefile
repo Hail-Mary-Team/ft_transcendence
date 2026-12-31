@@ -1,3 +1,5 @@
+.PHONY: build up down logs clean
+
 build:
 	python3 infra/setup.py
 
