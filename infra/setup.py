@@ -9,6 +9,7 @@ Global variables for building the build and docker compose file.
 """
 
 CONFIG_FILE = Path("config.json")
+ENV_FILE = Path(".env")
 BUILD_DIR = Path("build")
 ENVS_DIR = BUILD_DIR / "envs"
 SECRETS_DIR = BUILD_DIR / "secrets"
@@ -30,6 +31,41 @@ def load_config()-> dict:
 
     with open(CONFIG_FILE, "r", encoding="utf-8") as file_obj:
         return (json.load(file_obj))
+
+def read_env_file(path: Path) -> dict:
+    if not path.is_file():
+        return {}
+
+    values = {}
+    lines = path.read_text(encoding="utf-8").splitlines()
+    for number, line in enumerate(lines, start=1):
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        key, separator, value = line.partition("=")
+        if not separator:
+            raise SystemExit(f"Error: {path} line {number} has no '='.")
+        values[key.strip()] = value.strip()
+
+    return values
+
+def load_secrets(names, env_values: dict) -> dict:
+    secrets = {}
+    missing = []
+    for name in names:
+        key = name.upper()
+        value = os.environ.get(key) or env_values.get(key)
+        if value:
+            secrets[name] = value
+        else:
+            missing.append(key)
+
+    if missing:
+        raise SystemExit(
+            f"Error : missing required values: {', '.join(missing)}\n"
+            f"Fix : set them in {ENV_FILE} (see .env.example)"
+        )
+    return secrets
 
 def create_secret_files(secrets: dict)-> None:
 
@@ -176,7 +212,9 @@ def health_check()-> None:
 def main():
     config = load_config()
 
-    create_secret_files(config.get("secrets", {}))
+    secrets = load_secrets(config.get("secrets", {}), read_env_file(ENV_FILE))
+
+    create_secret_files(secrets)
 
     build_docker_compose_file(config)
     
