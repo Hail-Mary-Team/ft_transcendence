@@ -3,8 +3,8 @@
   "networks": ["transcendence_net"],
   "volumes": ["postgres_data"],
   "secrets": {
-    "postgres_password": "POSTGRES_P@SSWORD",
-    "jwt_secret": "JWT_SECRET"
+    "postgres_password": "set in .env",
+    "jwt_secret": "set in .env"
   },
   "services": {
     "nginx": {

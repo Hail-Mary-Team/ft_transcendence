@@ -40,10 +40,16 @@ Follow [`COMMITS.md`](./COMMITS.md) on every commit:
 ### How to run the project step by step
 
 1. **Install prerequisites (if not already installed):** Make sure Docker, Docker Compose, and `just` (or `make`) are available on your machine see [`HOW_TO.md`](./HOW_TO.md) for step-by-step instructions on both personal Linux machines and 42 workstations (without `sudo`).
-2. **Create your local `config.json`:** Copy the example template at the repo root and replace the placeholder secrets with your own local values (keep `config.json` out of Git):
+
+2. **Create your local `config.json` and `.env`** at the repo root (both stay out of Git):
    ```bash
    cp infra/config.example.json config.json
+   cp .env.example .env
    ```
+   Fill in every value in `.env` by hand, without quotes.
+   Precedence: a non-empty shell variable overrides `.env`. Secret values in `config.json` are ignored. If a value is missing, the build stops and names it.
+   Postgres applies its password only when the database volume is first created. Changing `POSTGRES_PASSWORD` later requires `make clean`, which **deletes your local database**.
+
 3. **Generate `build/` and start the containers:** Run `just up` (or `make up`). This first runs build (`python3 infra/setup.py`) to generate `build/docker-compose.yml`, `build/envs/`, and `build/secrets/`, and then starts the containers (nginx, frontend, backend, postgres):
 
    ```bash
